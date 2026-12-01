@@ -9,7 +9,7 @@
   "distro.files": "文件",
   "distro.files-tip": "在文件资源管理器中浏览发行版的文件（如果发行版已停止，则会启动它）",
   "distro.force-offered": "“强制停止”会立即结束它；仍在运行的程序不会收到警告。",
-  "distro.init": "初始化系统",
+  "distro.init": "Init 系统",
   "distro.init-unknown": "首次运行后显示",
   "distro.location": "位置",
   "distro.make-default": "设为默认",
