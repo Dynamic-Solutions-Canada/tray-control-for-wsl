@@ -6,7 +6,7 @@ Covers: CPU use as a share of the processors the VM may use, clamped to 0 to 100
 
 Does not prove:
 
-- That Windows' process snapshot reports the VM (`vmmemWSL`) as `WslVmProcess` reads it, or that sampling runs only while the flyout is open. Those need Windows and the installed app; see the manual checks in [docs/development.md](../../docs/development.md).
+- That Windows' process snapshot reports the VM (`vmmemWSL`) as `WslVmProcess` reads it, or that sampling runs only while the flyout is open or Home Assistant is connected. Those need Windows and the installed app; see the manual checks in [docs/development.md](../../docs/development.md).
 - Anything on screen (the cards, sparkline and meter).
 
 Run with `npm test`, or alone with `external/winui-app-kit/scripts/dotnet run --project tests/WslMonitor.Usage.Tests`.

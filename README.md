@@ -28,9 +28,10 @@ WSL distros keep running in the background, using memory, long after the termina
 
 - **Status in the tray:** a green dot means at least one distro is running, amber means one is starting or stopping, and no dot means nothing is running. Hover for a summary.
 - **Start and stop with a click:** click the tray icon for a list of your distros with a Start or Stop button for each, and a Details button for the full window.
-- **CPU and memory at a glance:** above the list, two cards show how much CPU WSL is using (with the last minute as a small graph) and how much memory, against the limits WSL runs with. They are measured from Windows only while the list is open, so they never keep a distro running.
+- **CPU and memory at a glance:** above the list, two cards show how much CPU WSL is using (with the last minute as a small graph) and how much memory, against the limits WSL runs with. They are measured from Windows, only while the list is open (or Home Assistant is connected), so they never keep a distro running.
 - **Safe stops:** stopping asks for a second click. Distros that use systemd (Ubuntu's default) shut down cleanly, so services stop in order and programs get a chance to exit. If one hasn't stopped after 2 minutes, you can force it.
 - **Shut down WSL:** stop every distro at once, then free WSL's memory, from the tray or the Overview page.
+- **Home Assistant:** turn it on in Settings and the PC shows up in Home Assistant as an ESPHome device, with a switch to start or stop each distro, WSL's CPU and memory, and Shut down WSL, for dashboards, automations and voice assistants. No add-on or MQTT broker needed. See [Home Assistant](docs/home-assistant.md).
 - **Details for each distro:** its WSL version, location and, for WSL 2, disk size, with shortcuts to a terminal or its files.
 - **Fits in:** follows Windows' light or dark theme and language, and can start when you sign in.
 
@@ -38,7 +39,7 @@ WSL distros keep running in the background, using memory, long after the termina
 
 Get Tray Control for WSL from the **[Microsoft Store](https://apps.microsoft.com/detail/9MTQWTX87B8J)**. It installs and stays up to date automatically. To build it yourself instead, follow the [development guide](docs/development.md).
 
-Tray Control for WSL collects no telemetry or crash reports.
+Tray Control for WSL collects no telemetry or crash reports. Home Assistant control, when you turn it on, stays on your local network.
 
 ### Requirements
 
@@ -58,6 +59,7 @@ Tray Control for WSL is available in English (United States and Canada), Spanish
 ## Developers
 
 - [Development guide](docs/development.md): build, install, checks, and where the app stores data.
+- [Home Assistant](docs/home-assistant.md): setting it up, the entities, and a dashboard card.
 - [Agent instructions](AGENTS.md): architecture, behavior rules and conventions.
 
 ## License

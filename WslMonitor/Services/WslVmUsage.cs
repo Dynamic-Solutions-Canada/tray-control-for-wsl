@@ -40,10 +40,10 @@ public readonly record struct WslVmLimits(long MemoryBytes, int Processors, bool
 }
 
 /// <summary>
-/// Turns successive <see cref="WslVmSample"/>s into what the flyout shows: CPU use since the last
-/// reading, memory in use, and a short CPU history for the sparkline. Holds only what has been read
-/// while it was being fed; nothing is sampled in the background, so the history starts empty each time
-/// the flyout opens.
+/// Turns successive <see cref="WslVmSample"/>s into what the flyout and Home Assistant show: CPU use
+/// since the last reading, memory in use, and a short CPU history for the sparkline. Holds only what
+/// has been read while it was being fed; each sampler has its own, so the flyout's history starts empty
+/// each time it opens.
 /// </summary>
 public sealed class WslVmUsageTracker
 {

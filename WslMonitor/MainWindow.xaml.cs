@@ -37,6 +37,9 @@ public sealed partial class MainWindow : Window
 
     public static WslMonitorService Service { get; private set; } = null!;
 
+    /// <summary>Home Assistant control (Settings, off by default); the Settings page shows its connection.</summary>
+    public static HomeAssistantBridge HomeAssistant { get; private set; } = null!;
+
     private readonly HostWindow _host;
     private readonly TrayIcon _tray;
     private readonly DistroFlyout _flyout;
@@ -72,6 +75,7 @@ public sealed partial class MainWindow : Window
         RegisterApplicationRestart("--silent", 0);
 
         Service = new WslMonitorService();
+        HomeAssistant = new HomeAssistantBridge(DispatcherQueue, Service);
         _flyout = new DistroFlyout(Service);
 
         _tray = new TrayIcon(_host.Hwnd, TrayGuid, "WslMonitor_TrayCallback");
@@ -93,6 +97,7 @@ public sealed partial class MainWindow : Window
         // Exit steps run in this order when the user picks Exit (HostWindow.Exit), and when Windows signs out,
         // shuts down or closes the app for an update.
         _host.AddExitStep("save settings", SettingsManager.Save);
+        _host.AddExitStep("stop the Home Assistant connection", HomeAssistant.Dispose);
         _host.AddExitStep("stop the WSL monitor", Service.Dispose);
         _host.AddExitStep("remove the tray icon", _tray.Dispose);
 
@@ -105,6 +110,7 @@ public sealed partial class MainWindow : Window
 
         Logger.Info("Started v{Version}, packaged={Packaged}", AppEnvironment.Version, AppEnvironment.IsPackaged);
         Service.Start();
+        HomeAssistant.ApplySetting(SettingsManager.Current.HomeAssistant);
 
         // An unreadable settings file was replaced by defaults: say so on this launch, even a silent
         // one, because the next launch loads the new file normally (CONF-2). Startup is not re-registered.

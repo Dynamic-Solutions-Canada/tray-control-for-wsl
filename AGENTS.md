@@ -21,6 +21,7 @@ This repo follows the shared standards at https://github.com/Dynamic-Solutions-C
 | Two-click confirmation, its red armed look; flyout shutdown button | `Controls/ClickConfirmation.cs`, `Controls/ConfirmButtonLook.cs`, `Controls/ShutdownButton.cs` |
 | Page styles and Settings rows | The kit's shared XAML (`Styles.xaml` merged in `App.xaml`) |
 | Polling, state machine, actions | `Services/WslMonitorService.cs` |
+| Home Assistant control: the app's entities and what their commands do (the kit's `EspHomeHost` owns the connection); the switch rules | `Services/HomeAssistantBridge.cs`, `Services/HomeAssistantPolicy.cs`; the kit's `HomeAssistantSetting` row on `Pages/GeneralPage` |
 | `wsl.exe` calls | `Services/WslCli.cs` |
 | Distro list and details (HKCU `...\Lxss`); WSL 1 or 2 from a registration's flags | `Services/WslRegistry.cs`, `Services/WslDistroFlags.cs` |
 | `.wslconfig` idle timeouts and VM limits | `Services/WslConfigFile.cs` |
@@ -31,11 +32,12 @@ This repo follows the shared standards at https://github.com/Dynamic-Solutions-C
 ## Behaviour
 
 - **Tray click or double-click** opens the flyout: one row per distro with Start / Stop, and a Details button. Double-click deliberately does the same as a click.
-- **VM usage** (flyout, above the rows): the WSL 2 VM's CPU, as a share of the processors it may use, with a one-minute sparkline, and its memory against its limit (`[wsl2] memory` and `processors` in `.wslconfig`, else WSL's defaults: half the PC's memory, every processor). Read from Windows' process snapshot of `vmmemWSL`, never from inside WSL, and sampled only while the flyout is open: nothing runs, and no history is kept, while it is closed. Hidden while the VM isn't running.
+- **VM usage** (flyout, above the rows): the WSL 2 VM's CPU, as a share of the processors it may use, with a one-minute sparkline, and its memory against its limit (`[wsl2] memory` and `processors` in `.wslconfig`, else WSL's defaults: half the PC's memory, every processor). Read from Windows' process snapshot of `vmmemWSL`, never from inside WSL, and sampled only while the flyout is open (each second) or Home Assistant is connected (every 10 seconds, its own history): otherwise nothing runs and no history is kept. Hidden while the VM isn't running.
 - **Stop needs two clicks** (red "Stop?" for 4 s). Distros running systemd stop with `systemctl poweroff` (clean); others with `wsl --terminate`. After 2 minutes still running, the distro shows "Force stop" (also two clicks).
 - **Shut down WSL** (Overview dialog, or the flyout's power button with two clicks): clean-stops every running distro in parallel, asks before forcing any that miss the limit, then `wsl --shutdown`.
 - **Start** runs a no-op in the distro. Whether it stays up depends on `instanceIdleTimeout` in `%UserProfile%\.wslconfig`; the Overview page explains the current setting.
-- Docker Desktop's `docker-desktop*` distros are hidden unless enabled.
+- **Home Assistant control** (Settings, off by default; TRAY-12 through the kit's `EspHomeHost`): the PC appears in Home Assistant's ESPHome integration as "Tray Control for WSL", encrypted with a key from Settings, on port 6721 or a free one when that is taken. One switch per shown distro (on starts it, off stops it cleanly: never a force stop, so a stop that times out leaves it on and Force stop stays in the app), a "WSL running" sensor and "VM CPU" and "VM memory" sensors (read every 10 s while connected), and a "Shut down WSL" button that never forces a distro. Entity names are fixed English. A distro's key comes from its registration id, but Home Assistant identifies an entity by its name, so renaming a distro gives it a new switch there. Turned on only after the first poll, so Home Assistant never reads an unread, empty list.
+- Docker Desktop's `docker-desktop*` distros are hidden unless enabled, in Home Assistant too.
 - Until the first poll finishes, the tray tooltip, flyout and Overview say "Checking WSL…" (`HasPolled`), never "No WSL distros are installed".
 
 ## Conventions and gotchas
@@ -58,9 +60,10 @@ Run from WSL with submodules initialised (`git submodule update --init`); setup 
 | --- | --- | --- |
 | `npm run verify:desktop` | The app compiles on Windows (Debug), XAML included | That it packages or runs |
 | `npm run package:desktop:dev` | A signed dev package builds | That it installs or runs |
-| `npm run install:desktop` | The dev package updates in place and launches | Behaviour; check it in the running app |
+| `npm run install:desktop -- --store-identity` | A build installs over the Store copy (the usual way to test) and launches | Behaviour; check it in the running app |
+| `npm run install:desktop` | The separate dev-identity package installs and launches (one-off tests only; remove it afterwards) | Behaviour |
 | `npm run package:desktop` | An unsigned Store package builds, manifest strings resolved for every language | Signing; that it runs |
-| `npm test` | Every harness under `tests/` passes on Linux: the distro state rules, the settings file, and the VM usage figures | What needs WSL, Windows or the installed app (see each README) |
+| `npm test` | Every harness under `tests/` passes on Linux: the distro state rules, the settings file, the VM usage figures, and the Home Assistant switch rules | What needs WSL, Windows or the installed app (see each README) |
 | `npm run validate` | The Linux gate: format, notices, kit workflow tag, gitignore, icons, l10n, listing, screenshot and hero checks, then `npm test` | A Windows compile; also run `verify:desktop` |
 | `npm run format` | Rewrites C# outside `external/` to the kit's style | Behaviour |
 
@@ -93,6 +96,7 @@ Use the `release` skill. A `v*` tag creates a notes-only GitHub Release (`build-
 | Where the app writes data, or a new kind of data | The data table in `docs/development.md` |
 | A state rule in `WslMonitorService` | Behaviour above, `tests/WslMonitor.State.Tests/` |
 | How the flyout measures VM usage, or the limits it compares against | Behaviour above, `tests/WslMonitor.Usage.Tests/`, the claims in `store-assets/microsoft/listings.md` |
+| What Home Assistant sees or can do | Behaviour above, `tests/WslMonitor.HomeAssistant.Tests/`, `docs/home-assistant.md`, the data and network lists in `docs/development.md`, the claims in `listings.md` |
 | A workflow, or what CI runs | The CI section of `docs/development.md` |
 | A setting's shape | A step in `Classes/SettingsMigrations.cs` and a scenario in `tests/WslMonitor.Settings.Tests/` |
 | winui-app-kit pin bumped | The `uses:` tag in both Store workflows; the kit's `.editorconfig` if it changed, then `npm run format` |

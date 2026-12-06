@@ -18,10 +18,11 @@ Run these from the repository root in WSL:
 | --- | --- | --- |
 | `npm run verify:desktop` | Debug compile on Windows | The app compiles, XAML included |
 | `npm run package:desktop:dev` | Signed dev MSIX | The package builds; not that it installs or runs |
-| `npm run install:desktop` | Builds the dev MSIX, updates the installed copy in place and launches it | That it installs and starts; check behaviour in the app |
+| `npm run install:desktop -- --store-identity` | Builds a Store-identity bundle, installs it over the Store copy and launches it (the usual way to test) | That it installs and starts; check behaviour in the app |
+| `npm run install:desktop` | Builds the separate dev-identity MSIX and launches it (one-off tests only) | That it installs and starts |
 | `npm run package:desktop` | Unsigned Store MSIX | The Store package builds, with manifest text resolved for every language |
 
-Signed dev builds (`package:desktop:dev`, `install:desktop`) install under the separate dev identity `TechnicallyReal.WslMonitor`, so they never replace a Store install; `npm run install:desktop -- --store-identity` would build a signed bundle with the Store identity to test an update over one (Windows rejects a plain MSIX over an installed bundle), but the kit refuses it unless the signing certificate's subject is the Store publisher, `CN=B55B96A5-F10C-49D3-8D0B-7260EDBE7625`, and the shared dev certificate's is not. `npm run package:desktop` keeps the Store identity, `DynamicSolutionsCA.WSLMonitor`, for upload. Never uninstall to get past an update error.
+Signed dev builds (`package:desktop:dev`, `install:desktop`) install under the separate dev identity `TechnicallyReal.WslMonitor`, so they never replace a Store install; `npm run install:desktop -- --store-identity` builds a signed bundle with the Store identity, signed with the windows-build-tools dev key made for the Store publisher (`store_publisher` in `windows-build.json`, `CN=B55B96A5-F10C-49D3-8D0B-7260EDBE7625`), and installs it over the Store copy (Windows rejects a plain MSIX over an installed bundle). That is the usual way to try a build: it updates the installed app in place, keeping its settings and start-with-Windows entry, and the Store's next release replaces it. Use the separate dev identity only for a one-off test, and remove it afterwards. `npm run package:desktop` keeps the Store identity, `DynamicSolutionsCA.WSLMonitor`, for upload. Never uninstall to get past an update error.
 
 Packaging runs winui-app-kit's `build/build-msix.ps1`, configured by `windows-build.json` (the manifest folder, the dev and Store identities, and `manifest_strings`, which writes the manifest's translated text from the catalogs). `<Version>` in `Directory.Build.props` is the only version source. Dev builds raise the revision only in the staged copy, so the tracked version changes only for a release.
 
@@ -39,7 +40,7 @@ The app icon and MSIX images come from the SVG masters in `assets/brand/` (`icon
 - `npm run check:listing`: the Store listing text and the current version's release notes fit the Store's limits and match the README tagline.
 - `npm run check:screenshots`: the Store screenshots in `store-assets/microsoft/screenshots/` are winui-app-kit's renders of the raw test-VM captures in `store-assets/raw/microsoft/` (dark, 100% scale, window effects, the dark wallpaper, each with its `.json` sidecar), and their captions match `listings.json`. `npm run shots:render` re-crops them after a recapture; see `store-assets/README.md`.
 - `npm run check:hero`: the generated first Store screenshot in each listing locale is exactly what devkit draws from the tray list capture, the icon and the `heroHeadline` and `heroSubline` in `listings.json`. After changing any of them, run `npm run hero` and commit the output. The first run downloads devkit's pinned fonts (about 27 MB) into the user's cache.
-- `npm test`: every portable harness under `tests/`, found by winui-app-kit's `scripts/run-tests` without a hand-kept list. Each has a README saying what it covers and does not prove: the distro state rules, the settings file (the kit's real store and this app's schema steps, against real files), and the flyout's VM usage figures (CPU share, history, limits and `.wslconfig` sizes).
+- `npm test`: every portable harness under `tests/`, found by winui-app-kit's `scripts/run-tests` without a hand-kept list. Each has a README saying what it covers and does not prove: the distro state rules, the settings file (the kit's real store and this app's schema steps, against real files), the flyout's VM usage figures (CPU share, history, limits and `.wslconfig` sizes), and the Home Assistant switch rules (keys, object ids, positions, and what a command does in each state).
 
 Formatting and tests run through winui-app-kit's `scripts/dotnet`, which uses the .NET SDK pinned in `global.json` when it is installed and otherwise its Docker image, capped at 3 GB (`KIT_DOTNET_MEMORY`). Run them as a non-root user. Run `npm run validate` and `npm run verify:desktop` before finishing a change.
 
@@ -49,7 +50,7 @@ Formatting and tests run through winui-app-kit's `scripts/dotnet`, which uses th
 
 ### Manual checks in the installed app
 
-The harness cannot see the screen, WSL or Windows. Before a release, install the build (`npm run install:desktop`) and check:
+The harness cannot see the screen, WSL or Windows. Before a release, install the build over the Store copy (`npm run install:desktop -- --store-identity`) and check:
 
 - The tray icon: no dot with nothing running, amber while a distro starts or stops, green once one runs; the tooltip summary.
 - Click and double-click both open the flyout once; it lists the distros with Start or Stop, and Details opens the window.
@@ -58,6 +59,7 @@ The harness cannot see the screen, WSL or Windows. Before a release, install the
 - Stop asks for a second click (red "Stop?" for 4 seconds) and a double-click does not stop it. A systemd distro stops cleanly; Force stop appears only after the clean stop fails or times out.
 - Shut down WSL from the flyout (two clicks) and from the Overview page (dialog); a distro that will not stop cleanly makes it ask before forcing.
 - The Overview page's idle timeout explanation matches `%UserProfile%\.wslconfig`.
+- Home Assistant (needs a Home Assistant on the same network, and a distro that isn't the one doing the testing): turning it on shows "Listening on port 6721" (or another port when that one is taken) and a key; Home Assistant discovers the PC under Settings, Devices & services and connects with the key. Each shown distro is a switch, on starts it and off stops it cleanly, and the flyout follows. "WSL running", "VM CPU" and "VM memory" update about every 10 seconds while connected. "Shut down WSL" stops every distro and WSL without forcing any. A Public network shows the warning. Turning it off stops discovery and the connection.
 - Settings: start at sign-in, Docker Desktop's distros, theme, and a language change that relabels the flyout, the window and the tray tooltip without reopening them. Reset settings asks first, then puts theme, language and Docker distros back to their defaults without changing Start with Windows.
 - Settings from an earlier version survive the update, and a second launch opens the window of the copy already running instead of starting another.
 - Exit from the tray menu removes the tray icon and ends the app at once, without a pause, and the log for that run ends with "Exit requested" and has no "Orderly shutdown took longer" warning.
@@ -84,10 +86,11 @@ The Store listing text is in `store-assets/microsoft/listings.json`, with its li
 
 Tray Control for WSL collects no telemetry or crash reports. It reads WSL's distro list from the registry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss`) and `%UserProfile%\.wslconfig`, and never edits either file or key directly. Starting and stopping distros goes through `wsl.exe`.
 
-The app makes two network requests, both only when the user acts, and sends nothing about the user or their distros:
+The app makes two network requests, both only when the user acts, and sends nothing about the user or their distros. It also accepts connections when the user turns on Home Assistant control, as the last item says:
 
 - **"Our other apps":** when the page opens, it downloads the app catalogue (`apps.json`) and its icons from the apps-promo repository on GitHub (`raw.githubusercontent.com`), so GitHub sees the request's IP address.
 - **Check for updates (About page):** a packaged install opens the Microsoft Store's updates page and makes no request itself. A copy run without a package asks this repo's GitHub Releases (`api.github.com`) for the latest version.
+- **Home Assistant control (Settings, off by default):** while on, the app announces the PC on the local network over mDNS (`_esphomelib._tcp`) and accepts Home Assistant's connections on its port (6721, or a free one Windows picks when that is taken), every one encrypted with the key shown in Settings. Over it, Home Assistant reads the shown distros' names and whether they run, the WSL VM's CPU and memory (read about every 10 seconds only while Home Assistant is connected), and can start and stop distros. Nothing goes to the internet. The package's firewall rule opens those ports for this app only, on private and domain networks only.
 
 The About page's links (source, privacy policy, support, licence) open in the browser, and its third-party notices link opens the bundled file in the default text app, only when clicked.
 
@@ -100,7 +103,9 @@ It writes:
 | Settings (`settings.json`) | `%AppData%\WslMonitor\` | Removed, see below |
 | Settings backups: `settings.json.v<version>.bak` before an upgrade, `.bad` for an unreadable file, `.<time>.reset` after Reset settings | `%AppData%\WslMonitor\` | Removed, see below |
 | Logs (`logs.<start time>.txt`, the last few kept) | `%AppData%\WslMonitor\` | Removed, see below |
+| Home Assistant pairing: the encryption key, the device id Home Assistant knows the PC by, and the port (`protected-home-assistant.dat`, encrypted to the Windows user; written the first time Home Assistant control is turned on, and kept by Reset settings) | `%AppData%\WslMonitor\` | Removed, see below |
 | Start at sign-in | The package's startup task | Removed with the package |
+| Firewall rule for Home Assistant control (inbound TCP 6720 to 6729 and 49152 to 65535, this app only, private and domain networks) | The package | Removed with the package |
 | "Our other apps" cache (`apps.json` and icons) | The package's `LocalState\PromotedApps\` | Removed with the package |
 
 Every install, including dev installs from `install:desktop`, is an MSIX package, so Windows redirects `%AppData%\WslMonitor\` into the package's own data folder and deletes it on uninstall. The About page's "Open logs folder" opens the real location. A copy run without a package (straight from a build output folder) writes to the real `%AppData%\WslMonitor\`, keeps the promo cache in `%LocalAppData%\TechnicallyReal\PromotedApps\` and, for start at sign-in, sets a `HKCU\...\CurrentVersion\Run` value; all three remain until removed by hand. A packaged copy removes such Run values when it starts.
@@ -109,4 +114,4 @@ Windows redirects only folders the packaged app creates itself: if `%AppData%\Ws
 
 This list has not yet been confirmed against a real uninstall.
 
-There is nothing to back up or export beyond `settings.json`; the promo cache is downloaded again when needed. Reset settings (Settings page) starts again from the defaults and keeps the old file as a `.reset` backup. To delete all data, uninstall the app.
+There is nothing to back up or export beyond `settings.json`; the promo cache is downloaded again when needed, and a lost Home Assistant pairing is replaced by a new one (Home Assistant then asks for the new key). Reset settings (Settings page) starts again from the defaults and keeps the old file as a `.reset` backup. To delete all data, uninstall the app.

@@ -16,6 +16,7 @@ var scenarios = new List<(string Name, Action<string> Body)>
     ("a current file loads without a backup", CurrentVersion),
     ("a file from a newer version is backed up and loaded as far as this version understands", NewerVersion),
     ("Reset keeps the old file and writes defaults", ResetKeepsOldFile),
+    ("Home Assistant control is off unless it was turned on, and a saved on stays on", HomeAssistantOffByDefault),
 };
 
 string root = Path.Combine(Path.GetTempPath(), "tray-control-for-wsl-settings-tests-" + Guid.NewGuid().ToString("N"));
@@ -58,6 +59,7 @@ void FirstRun(string path)
     Check(File.Exists(path), "the file was written");
     Check(FileVersion(path) == SettingsMigrations.Steps.Count, "the file carries the current schema version");
     Check(result.Settings.Startup && !result.Settings.ShowSystemDistros, "the defaults apply");
+    Check(!result.Settings.HomeAssistant, "Home Assistant control starts off");
 }
 
 void UnversionedFileKeepsValues(string path)
@@ -83,6 +85,7 @@ void UnversionedFileKeepsValues(string path)
     Check((int)s.AppTheme == 2 && s.Language == "fr-CA", "theme and language are kept");
     Check(!s.Startup && s.ShowSystemDistros, "Start with Windows and the Docker distros setting are kept");
     Check(s.DetailsWindow is { X: 100, Y: 80, Width: 1100, Height: 760 }, "the window position is kept");
+    Check(!s.HomeAssistant, "a file from before Home Assistant control loads with it off");
 
     var saved = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
     Check(!saved.ContainsKey("Version"), "the old Version marker is gone");
@@ -160,4 +163,18 @@ static void Check(bool condition, string what)
     {
         throw new Exception(what);
     }
+}
+
+void HomeAssistantOffByDefault(string path)
+{
+    // A current file without the setting (saved by 1.1.0) leaves it off.
+    File.WriteAllText(path, $$"""{ "SchemaVersion": {{SettingsMigrations.Steps.Count}}, "Startup": true }""");
+    Check(!Store(path).Load().Settings.HomeAssistant, "a file without the setting loads with it off");
+
+    // Turned on and saved, it loads on again.
+    var store = Store(path);
+    var loaded = store.Load();
+    loaded.Settings.HomeAssistant = true;
+    store.Save(loaded.Settings);
+    Check(Store(path).Load().Settings.HomeAssistant, "a saved on stays on");
 }
