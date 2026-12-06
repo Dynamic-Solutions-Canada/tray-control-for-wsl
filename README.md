@@ -9,9 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://apps.microsoft.com/detail/9MTQWTX87B8J">
-    <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get Tray Control for WSL from the Microsoft Store" height="56">
-  </a>
+  <a href="https://apps.microsoft.com/detail/9MTQWTX87B8J"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get Tray Control for WSL from the Microsoft Store" height="56" align="middle"></a>
 </p>
 
 <p align="center">
