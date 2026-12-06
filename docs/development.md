@@ -32,11 +32,11 @@ The app icon and MSIX images come from the SVG masters in `assets/brand/` (`icon
 `npm run validate` is the Linux gate. It runs, in order:
 
 - `npm run format:check`: every C# project outside `external/` matches the root `.editorconfig`, which is winui-app-kit's file copied unchanged from the tag the app pins; never hand-edit it. `npm run format` rewrites the files.
+- `npm run notices`: the kit's notices generator (HYG-3), run on the last restore (`format:check` restores first). It writes a preview to `.artifacts/THIRD-PARTY-NOTICES.txt` and fails when a package's licence can't be shipped; the packaging script writes the real file into every package, so nothing is committed. The About page's link opens that bundled copy.
 - `npm run check:gitignore`: `.gitignore` ends with winui-app-kit's shared block, unchanged.
 - `npm run check:icons`: the committed app icons (`WslMonitorMSIX/Images/`, the `.ico` and `.png` and `assets/generated/`) are exactly what devkit makes from the masters in `assets/brand/`. After changing a master, run `npm run icons` and commit the output. It needs Node 22.12 or later, below 25.
 - `npm run check:l10n`: winui-app-kit's catalog check, set up by the `localization` block in `windows-build.json`. Every catalog has the same keys and `{{placeholders}}`, every key is used and every used key exists, no text contains an em dash, the app defines no `kit.` key, and the manifest languages match the family's list.
 - `npm run check:listing`: the Store listing text and the current version's release notes fit the Store's limits and match the README tagline.
-- `npm run check:notices`: `WslMonitor/THIRD-PARTY-NOTICES.txt` matches the packages the project restores, and `AboutContent.NoticesPath` (the About page's link) names that file. After adding, removing or updating a NuGet package, run `npm run generate:notices` and commit the file. The script lists every package except build tooling, with its full licence text, and fails on a licence it has no text for.
 - `npm run check:screenshots`: the Store screenshots in `store-assets/microsoft/screenshots/` are winui-app-kit's renders of the raw test-VM captures in `store-assets/raw/microsoft/` (dark, 100% scale, window effects, the dark wallpaper, each with its `.json` sidecar), and their captions match `listings.json`. `npm run shots:render` re-crops them after a recapture; see `store-assets/README.md`.
 - `npm run check:hero`: the generated first Store screenshot in each listing locale is exactly what devkit draws from the tray list capture, the icon and the `heroHeadline` and `heroSubline` in `listings.json`. After changing any of them, run `npm run hero` and commit the output. The first run downloads devkit's pinned fonts (about 27 MB) into the user's cache.
 - `npm test`: every portable harness under `tests/`, found by winui-app-kit's `scripts/run-tests` without a hand-kept list. Each has a README saying what it covers and does not prove: the distro state rules, the settings file (the kit's real store and this app's schema steps, against real files), and the flyout's VM usage figures (CPU share, history, limits and `.wslconfig` sizes).
@@ -89,7 +89,7 @@ The app makes two network requests, both only when the user acts, and sends noth
 - **"Our other apps":** when the page opens, it downloads the app catalogue (`apps.json`) and its icons from the apps-promo repository on GitHub (`raw.githubusercontent.com`), so GitHub sees the request's IP address.
 - **Check for updates (About page):** a packaged install opens the Microsoft Store's updates page and makes no request itself. A copy run without a package asks this repo's GitHub Releases (`api.github.com`) for the latest version.
 
-The About page's links (source, privacy policy, support, licence, third-party notices) open in the browser only when clicked.
+The About page's links (source, privacy policy, support, licence) open in the browser, and its third-party notices link opens the bundled file in the default text app, only when clicked.
 
 One action changes a system setting outside the app: "Make default" on a distro's page runs `wsl --set-default`, which changes WSL's default distro for every program, not just this app. It stays changed after uninstall.
 
