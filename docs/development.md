@@ -18,11 +18,11 @@ Run these from the repository root in WSL:
 | --- | --- | --- |
 | `npm run verify:desktop` | Debug compile on Windows | The app compiles, XAML included |
 | `npm run package:desktop:dev` | Signed dev MSIX | The package builds; not that it installs or runs |
-| `npm run install:desktop -- --store-identity` | Builds a Store-identity bundle, installs it over the Store copy and launches it (the usual way to test) | That it installs and starts; check behaviour in the app |
+| `npm run install:desktop -- --store-identity` | Builds a Store-identity bundle, installs it over the Store copy and launches it (only for an update-over-Store test; see below) | That it installs and starts; check behaviour in the app |
 | `npm run install:desktop` | Builds the separate dev-identity MSIX and launches it (one-off tests only) | That it installs and starts |
 | `npm run package:desktop` | Unsigned Store MSIX | The Store package builds, with manifest text resolved for every language |
 
-Signed dev builds (`package:desktop:dev`, `install:desktop`) install under the separate dev identity `TechnicallyReal.WslMonitor`, so they never replace a Store install; `npm run install:desktop -- --store-identity` builds a signed bundle with the Store identity, signed with the windows-build-tools dev key made for the Store publisher (`store_publisher` in `windows-build.json`, `CN=B55B96A5-F10C-49D3-8D0B-7260EDBE7625`), and installs it over the Store copy (Windows rejects a plain MSIX over an installed bundle). That is the usual way to try a build: it updates the installed app in place, keeping its settings and start-with-Windows entry, and the Store's next release replaces it. Use the separate dev identity only for a one-off test, and remove it afterwards. `npm run package:desktop` keeps the Store identity, `DynamicSolutionsCA.WSLMonitor`, for upload. Never uninstall to get past an update error.
+Signed dev builds (`package:desktop:dev`, `install:desktop`) install under the separate dev identity `TechnicallyReal.WslMonitor`, so they never replace a Store install; `npm run install:desktop -- --store-identity` builds a signed bundle with the Store identity, signed with the windows-build-tools dev key made for the Store publisher (`store_publisher` in `windows-build.json`, `CN=B55B96A5-F10C-49D3-8D0B-7260EDBE7625`), and installs it over the Store copy (Windows rejects a plain MSIX over an installed bundle). Use it only when an update-over-Store test is asked for: the Store never updates a developer-signed package under its identity again, and getting back means uninstalling, which deletes the app's settings (back up `settings.json` and `protected-home-assistant.dat` from the package's `LocalCache\Roaming\WslMonitor` first, then reinstall from the Store and restore them). The usual way to try a build is the dev identity: stop the running Store copy (its processes only), `npm run install:desktop`, test, then remove the dev package (`Get-AppxPackage TechnicallyReal.WslMonitor | Remove-AppxPackage`) and start the Store copy again. `npm run package:desktop` keeps the Store identity, `DynamicSolutionsCA.WSLMonitor`, for upload. Never uninstall to get past an update error.
 
 Packaging runs winui-app-kit's `build/build-msix.ps1`, configured by `windows-build.json` (the manifest folder, the dev and Store identities, and `manifest_strings`, which writes the manifest's translated text from the catalogs). `<Version>` in `Directory.Build.props` is the only version source. Dev builds raise the revision only in the staged copy, so the tracked version changes only for a release.
 
@@ -50,7 +50,7 @@ Formatting and tests run through winui-app-kit's `scripts/dotnet`, which uses th
 
 ### Manual checks in the installed app
 
-The harness cannot see the screen, WSL or Windows. Before a release, install the build over the Store copy (`npm run install:desktop -- --store-identity`) and check:
+The harness cannot see the screen, WSL or Windows. Before a release, install the dev-identity build (`npm run install:desktop`, with the Store copy stopped) and check:
 
 - The tray icon: no dot with nothing running, amber while a distro starts or stops, green once one runs; the tooltip summary.
 - Click and double-click both open the flyout once; it lists the distros with Start or Stop, and Details opens the window.

@@ -60,8 +60,8 @@ Run from WSL with submodules initialised (`git submodule update --init`); setup 
 | --- | --- | --- |
 | `npm run verify:desktop` | The app compiles on Windows (Debug), XAML included | That it packages or runs |
 | `npm run package:desktop:dev` | A signed dev package builds | That it installs or runs |
-| `npm run install:desktop -- --store-identity` | A build installs over the Store copy (the usual way to test) and launches | Behaviour; check it in the running app |
-| `npm run install:desktop` | The separate dev-identity package installs and launches (one-off tests only; remove it afterwards) | Behaviour |
+| `npm run install:desktop` | The dev-identity package installs and launches (the usual way to test: stop the Store copy first, remove the dev copy and restart the Store copy afterwards) | Behaviour; check it in the running app |
+| `npm run install:desktop -- --store-identity` | A build installs over the Store copy (only when an update-over-Store test is asked for; the Store never updates it again, so return to the Store build afterwards) | Behaviour |
 | `npm run package:desktop` | An unsigned Store package builds, manifest strings resolved for every language | Signing; that it runs |
 | `npm test` | Every harness under `tests/` passes on Linux: the distro state rules, the settings file, the VM usage figures, and the Home Assistant switch rules | What needs WSL, Windows or the installed app (see each README) |
 | `npm run validate` | The Linux gate: format, notices, kit workflow tag, gitignore, icons, l10n, listing, screenshot and hero checks, then `npm test` | A Windows compile; also run `verify:desktop` |
