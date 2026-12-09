@@ -66,6 +66,8 @@
   "power.stop-tip-systemd": "正常关闭 {{name}}：服务会停止，程序有机会退出。其中运行的所有内容都会停止。",
   "power.stop-tip-unknown": "停止 {{name}}。其中运行的所有内容都会停止。",
   "row.details-tip": "显示 {{name}} 的详细信息",
+  "row.files-name": "打开 {{name}} 的文件",
+  "row.terminal-name": "在 {{name}} 中打开终端",
   "settings.appearance": "外观",
   "settings.behaviour": "常规",
   "settings.home-assistant": "Home Assistant",

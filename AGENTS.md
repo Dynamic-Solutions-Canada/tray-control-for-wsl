@@ -17,7 +17,7 @@ This repo follows the shared standards at https://github.com/Dynamic-Solutions-C
 | Full window (Overview, distro pages, Settings) | `DetailsWindow.xaml(.cs)`, `Pages/*`; live pages derive from `Pages/LivePage.cs` |
 | About (the kit's page); the repo and privacy URL, named once | `Classes/AboutContent.cs` |
 | Distro model and state | `Models/Distro.cs` |
-| Shared distro UI (list, row, Start/Stop button, labels, Stop policy) | `Controls/Distro*.cs` |
+| Shared distro UI (list, row, Terminal and Files shortcuts, Start/Stop button, labels, Stop policy) | `Controls/Distro*.cs` |
 | Two-click confirmation, its red armed look; flyout shutdown button | `Controls/ClickConfirmation.cs`, `Controls/ConfirmButtonLook.cs`, `Controls/ShutdownButton.cs` |
 | Page styles and Settings rows | The kit's shared XAML (`Styles.xaml` merged in `App.xaml`) |
 | Polling, state machine, actions | `Services/WslMonitorService.cs` |
@@ -31,7 +31,7 @@ This repo follows the shared standards at https://github.com/Dynamic-Solutions-C
 
 ## Behaviour
 
-- **Tray click or double-click** opens the flyout: one row per distro with Start / Stop, and a Details button. Double-click deliberately does the same as a click.
+- **Tray click or double-click** opens the flyout: one row per distro with Terminal and Files shortcuts and Start / Stop, and a Details button. The shortcuts (also on Overview rows and each distro's page) start a stopped distro, but are disabled while it is stopping or busy and during Shut down WSL. Double-click deliberately does the same as a click.
 - **VM usage** (flyout, above the rows): the WSL 2 VM's CPU, as a share of the processors it may use, with a one-minute sparkline, and its memory against its limit (`[wsl2] memory` and `processors` in `.wslconfig`, else WSL's defaults: half the PC's memory, every processor). Read from Windows' process snapshot of `vmmemWSL`, never from inside WSL, and sampled only while the flyout is open (each second) or Home Assistant is connected (every 10 seconds, its own history): otherwise nothing runs and no history is kept. Hidden while the VM isn't running.
 - **Stop needs two clicks** (red "Stop?" for 4 s). Distros running systemd stop with `systemctl poweroff` (clean); others with `wsl --terminate`. After 2 minutes still running, the distro shows "Force stop" (also two clicks).
 - **Shut down WSL** (Overview dialog, or the flyout's power button with two clicks): clean-stops every running distro in parallel, asks before forcing any that miss the limit, then `wsl --shutdown`.

@@ -95,7 +95,10 @@ public sealed partial class DistroFlyout : Window
         {
             _controller.Dismiss();
             DetailsWindow.ShowDistro(d.Name);
-        });
+        },
+        // A lambda, not the method group: the first Refresh runs before _controller exists, and a
+        // method group would read the field now rather than when a shortcut is clicked.
+        () => _controller.Dismiss());
 
         ShutdownHost.Content = new ShutdownButton(_service);
 

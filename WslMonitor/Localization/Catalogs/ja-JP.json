@@ -66,6 +66,8 @@
   "power.stop-tip-systemd": "{{name}} を正常にシャットダウンします。サービスが停止し、プログラムは終了する機会を得られます。中で実行中のものはすべて停止します。",
   "power.stop-tip-unknown": "{{name}} を停止します。中で実行中のものはすべて停止します。",
   "row.details-tip": "{{name}} の詳細を表示",
+  "row.files-name": "{{name}} のファイルを開く",
+  "row.terminal-name": "{{name}} でターミナルを開く",
   "settings.appearance": "外観",
   "settings.behaviour": "全般",
   "settings.home-assistant": "Home Assistant",

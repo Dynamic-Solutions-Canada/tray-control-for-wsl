@@ -66,6 +66,8 @@
   "power.stop-tip-systemd": "Apaga {{name}} de forma limpia: los servicios se detienen y los programas tienen ocasión de cerrarse. Todo lo que se esté ejecutando en ella se detiene.",
   "power.stop-tip-unknown": "Detiene {{name}}. Todo lo que se esté ejecutando en ella se detiene.",
   "row.details-tip": "Mostrar detalles de {{name}}",
+  "row.files-name": "Abrir los archivos de {{name}}",
+  "row.terminal-name": "Abrir un terminal en {{name}}",
   "settings.appearance": "Apariencia",
   "settings.behaviour": "General",
   "settings.home-assistant": "Home Assistant",

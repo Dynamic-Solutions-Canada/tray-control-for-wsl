@@ -25,6 +25,7 @@ Translated wording uses the same terms as the in-app catalogs (`WslMonitor/Local
 - Shut down WSL stops every running distro at once, the same way Stop does (so only systemd distros stop cleanly), asks before forcing any that miss the limit, then runs `wsl --shutdown`. Don't call it a clean shutdown of every distro.
 - Start runs a no-op in the distro; whether it stays running depends on WSL's idle timeout, which the Overview page explains. Don't promise that a started distro keeps running.
 - "Make default" changes WSL's default distro for every program.
+- The terminal and files shortcuts (tray list, Overview and each distro's page) start a stopped distro, because WSL starts it to serve them. Don't describe them as working without starting it.
 - Docker Desktop's internal distros are hidden unless turned on in Settings.
 - The flyout's CPU and memory are the WSL 2 virtual machine's as a whole (shared by every running distro), not each distro's, and show only while a WSL 2 distro runs. Don't promise per-distro usage, or usage for WSL 1 distros. They are read from Windows only while the flyout is open or Home Assistant is connected.
 - Home Assistant control is off until turned on in Settings, uses Home Assistant's built-in ESPHome integration (no add-on, no MQTT broker), and needs Windows to treat the network as private. Its switches start a distro and stop it the way Stop does (cleanly only with systemd); it never force-stops, and its Shut down WSL never forces a distro. Don't promise control from outside the local network.

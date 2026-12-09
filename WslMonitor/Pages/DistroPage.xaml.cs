@@ -46,6 +46,8 @@ public sealed partial class DistroPage : LivePage
             // Unregistered while open; the window's menu rebuild will move away from this page.
             StateText.Text = UiText.Get("distro.missing");
             PowerHost.Content = null;
+            TerminalButton.IsEnabled = false;
+            FilesButton.IsEnabled = false;
             return;
         }
 
@@ -56,6 +58,11 @@ public sealed partial class DistroPage : LivePage
         ErrorText.Visibility = d.LastError != null ? Visibility.Visible : Visibility.Collapsed;
         PowerHost.Content = new DistroPowerButton(d, Service);
         DefaultButton.IsEnabled = !d.IsDefault && d.State != DistroState.Busy;
+
+        // The same rule as the list rows' shortcuts: never start the distro again mid-stop.
+        bool canOpen = DistroOpenButtons.CanOpen(d, Service);
+        TerminalButton.IsEnabled = canOpen;
+        FilesButton.IsEnabled = canOpen;
 
         BuildDetails(d);
     }

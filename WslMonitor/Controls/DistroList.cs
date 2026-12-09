@@ -14,8 +14,9 @@ namespace WslMonitor.Controls;
 public static class DistroList
 {
     /// <summary>Replace <paramref name="panel"/>'s children with the current list.</summary>
-    /// <param name="onOpen">Runs when a row (not its power button) is clicked, with that row's distro.</param>
-    public static void Fill(Panel panel, WslMonitorService service, Action<Distro> onOpen)
+    /// <param name="onOpen">Runs when a row (not one of its buttons) is clicked, with that row's distro.</param>
+    /// <param name="onLaunched">Runs after a row's Terminal or Files shortcut launched (the flyout closes itself).</param>
+    public static void Fill(Panel panel, WslMonitorService service, Action<Distro> onOpen, Action? onLaunched = null)
     {
         panel.Children.Clear();
 
@@ -41,7 +42,7 @@ public static class DistroList
 
         foreach (var d in distros)
         {
-            panel.Children.Add(DistroRow.Build(d, service, () => onOpen(d)));
+            panel.Children.Add(DistroRow.Build(d, service, () => onOpen(d), onLaunched));
         }
     }
 

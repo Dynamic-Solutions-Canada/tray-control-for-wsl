@@ -66,6 +66,8 @@
   "power.stop-tip-systemd": "Éteint {{name}} proprement : les services s’arrêtent et les programmes ont le temps de se fermer. Tout ce qui s’y exécute s’arrête.",
   "power.stop-tip-unknown": "Arrête {{name}}. Tout ce qui s’y exécute s’arrête.",
   "row.details-tip": "Afficher les détails de {{name}}",
+  "row.files-name": "Ouvrir les fichiers de {{name}}",
+  "row.terminal-name": "Ouvrir un terminal dans {{name}}",
   "settings.appearance": "Apparence",
   "settings.behaviour": "Général",
   "settings.home-assistant": "Home Assistant",

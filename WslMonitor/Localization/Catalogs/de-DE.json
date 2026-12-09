@@ -66,6 +66,8 @@
   "power.stop-tip-systemd": "Fährt {{name}} sauber herunter: Dienste werden beendet und Programme können sich schließen. Alles, was darin läuft, wird beendet.",
   "power.stop-tip-unknown": "Beendet {{name}}. Alles, was darin läuft, wird beendet.",
   "row.details-tip": "Details zu {{name}} anzeigen",
+  "row.files-name": "Dateien von {{name}} öffnen",
+  "row.terminal-name": "Ein Terminal in {{name}} öffnen",
   "settings.appearance": "Darstellung",
   "settings.behaviour": "Allgemein",
   "settings.home-assistant": "Home Assistant",

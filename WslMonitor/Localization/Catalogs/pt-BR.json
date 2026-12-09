@@ -66,6 +66,8 @@
   "power.stop-tip-systemd": "Desliga {{name}} corretamente: os serviços param e os programas têm a chance de fechar. Tudo o que estiver em execução nela para.",
   "power.stop-tip-unknown": "Para {{name}}. Tudo o que estiver em execução nela para.",
   "row.details-tip": "Mostrar detalhes de {{name}}",
+  "row.files-name": "Abrir os arquivos de {{name}}",
+  "row.terminal-name": "Abrir um terminal em {{name}}",
   "settings.appearance": "Aparência",
   "settings.behaviour": "Geral",
   "settings.home-assistant": "Home Assistant",

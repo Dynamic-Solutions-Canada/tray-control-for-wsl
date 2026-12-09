@@ -66,6 +66,8 @@
   "power.stop-tip-systemd": "Shuts {{name}} down cleanly: services stop and programs get a chance to exit. Everything running in it stops.",
   "power.stop-tip-unknown": "Stops {{name}}. Everything running in it stops.",
   "row.details-tip": "Show details for {{name}}",
+  "row.files-name": "Open {{name}}'s files",
+  "row.terminal-name": "Open a terminal in {{name}}",
   "settings.appearance": "Appearance",
   "settings.behaviour": "General",
   "settings.home-assistant": "Home Assistant",

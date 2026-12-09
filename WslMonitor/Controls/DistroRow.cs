@@ -11,14 +11,16 @@ namespace WslMonitor.Controls;
 
 /// <summary>
 /// One distro as a list row (tray flyout and Overview page): badge, name and summary as a borderless
-/// button that opens the distro's details, with the Start / Stop button beside it so power clicks
-/// never also open anything. The hover and press highlight belongs to the whole row (power button
-/// included), so it reads as one item; the inner button's own highlight is switched off.
+/// button that opens the distro's details, then its Terminal and Files shortcuts and the Start / Stop
+/// button beside it, so their clicks never also open the details. The hover and press highlight
+/// belongs to the whole row (its buttons included), so it reads as one item; the inner button's own
+/// highlight is switched off.
 /// </summary>
 public static class DistroRow
 {
-    /// <param name="onOpen">Runs when the row itself (not the power button) is clicked.</param>
-    public static Grid Build(Distro d, WslMonitorService service, Action onOpen)
+    /// <param name="onOpen">Runs when the row itself (not one of its buttons) is clicked.</param>
+    /// <param name="onLaunched">Runs after the Terminal or Files shortcut launched.</param>
+    public static Grid Build(Distro d, WslMonitorService service, Action onOpen, Action? onLaunched)
     {
         var res = Application.Current.Resources;
 
@@ -54,6 +56,8 @@ public static class DistroRow
         AutomationProperties.SetAutomationId(open, "DistroRow_" + d.Name);
         open.Click += (_, _) => onOpen();
 
+        var shortcuts = DistroOpenButtons.Build(d, service, onLaunched);
+        shortcuts.Margin = new Thickness(0, 0, 8, 0);
         var power = new DistroPowerButton(d, service) { Margin = new Thickness(0, 0, 10, 0) };
 
         var row = new Grid
@@ -64,8 +68,11 @@ public static class DistroRow
         HighlightOnHover(row);
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.Children.Add(open);
-        Grid.SetColumn(power, 1);
+        Grid.SetColumn(shortcuts, 1);
+        row.Children.Add(shortcuts);
+        Grid.SetColumn(power, 2);
         row.Children.Add(power);
         return row;
     }
