@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -10,9 +11,10 @@ using WslMonitor.Services;
 namespace WslMonitor.Controls;
 
 /// <summary>
-/// One distro as a list row (tray flyout and Overview page): badge, name and summary as a borderless
-/// button that opens the distro's details, then its Terminal and Files shortcuts and the Start / Stop
-/// button beside it, so their clicks never also open the details. The hover and press highlight
+/// One distro as a list row (tray flyout and Overview page): the badge, then the name with the Terminal
+/// and Files shortcuts and the Start / Stop button on one line, and the summary on the full width below.
+/// A borderless button under the whole row opens the distro's details; the action buttons sit above it,
+/// so their clicks never also open the details. The hover and press highlight
 /// belongs to the whole row (its buttons included), so it reads as one item; the inner button's own
 /// highlight is switched off.
 /// </summary>
@@ -24,28 +26,14 @@ public static class DistroRow
     {
         var res = Application.Current.Resources;
 
-        var text = new StackPanel { Margin = new Thickness(12, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock
-        {
-            Text = d.Name,
-            Style = (Style)res["BodyStrongTextBlockStyle"],
-            TextTrimming = TextTrimming.CharacterEllipsis,
-        });
-        text.Children.Add(DistroVisuals.Caption(d));
-
-        var info = new Grid();
-        info.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        info.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        info.Children.Add(DistroVisuals.Badge(d));
-        Grid.SetColumn(text, 1);
-        info.Children.Add(text);
-
+        // The open button is the row's background: it spans the whole row so a click anywhere that is not
+        // one of the action buttons opens the distro, and it carries the keyboard focus and accessible name.
+        // The badge, name and summary are laid over it rather than inside it, so the summary can run under
+        // the action buttons instead of being squeezed into the column beside them.
         var open = new Button
         {
-            Content = info,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Padding = new Thickness(10, 8, 8, 8),
+            VerticalAlignment = VerticalAlignment.Stretch,
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             BorderThickness = new Thickness(0),
         };
@@ -56,24 +44,79 @@ public static class DistroRow
         AutomationProperties.SetAutomationId(open, "DistroRow_" + d.Name);
         open.Click += (_, _) => onOpen();
 
-        var shortcuts = DistroOpenButtons.Build(d, service, onLaunched);
-        shortcuts.Margin = new Thickness(0, 0, 8, 0);
-        var power = new DistroPowerButton(d, service) { Margin = new Thickness(0, 0, 10, 0) };
+        // Clicks on the badge and name fall through to the open button. The summary stays hit-testable,
+        // since an error shown there carries its full text as a tooltip, so it opens the distro itself.
+        var badge = DistroVisuals.Badge(d);
+        badge.Margin = new Thickness(10, 8, 0, 8);
+        badge.VerticalAlignment = VerticalAlignment.Center;
+        badge.IsHitTestVisible = false;
+        // The open button already carries the name, so these two are hidden from screen readers.
+        AutomationProperties.SetAccessibilityView(badge, AccessibilityView.Raw);
 
+        var name = new TextBlock
+        {
+            Text = d.Name,
+            Style = (Style)res["BodyStrongTextBlockStyle"],
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            Margin = new Thickness(12, 8, 8, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            IsHitTestVisible = false,
+        };
+        AutomationProperties.SetAccessibilityView(name, AccessibilityView.Raw);
+
+        var summary = DistroVisuals.Caption(d);
+        summary.Margin = new Thickness(12, 2, 10, 8);
+        summary.Tapped += (_, _) => onOpen();
+
+        var shortcuts = DistroOpenButtons.Build(d, service, onLaunched);
+        shortcuts.Margin = new Thickness(0, 8, 8, 0);
+        var power = new DistroPowerButton(d, service) { Margin = new Thickness(0, 8, 10, 0) };
+
+        return Arrange(open, badge, name, summary, shortcuts, power);
+    }
+
+    /// <summary>
+    /// Place the row's parts: the badge down the left across both lines; the name with the Terminal, Files
+    /// and Start / Stop buttons on the first line; the summary on the second line, from the name's left
+    /// edge to the row's right edge. The open button spans everything, beneath the rest.
+    /// </summary>
+    private static Grid Arrange(Button open, FrameworkElement badge, FrameworkElement name, FrameworkElement summary,
+        FrameworkElement shortcuts, FrameworkElement power)
+    {
         var row = new Grid
         {
             CornerRadius = new CornerRadius(4),
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),   // hit-testable everywhere
         };
         HighlightOnHover(row);
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        Grid.SetColumnSpan(open, 4);
+        Grid.SetRowSpan(open, 2);
         row.Children.Add(open);
-        Grid.SetColumn(shortcuts, 1);
+
+        Grid.SetRowSpan(badge, 2);
+        row.Children.Add(badge);
+
+        Grid.SetColumn(name, 1);
+        row.Children.Add(name);
+
+        Grid.SetColumn(shortcuts, 2);
         row.Children.Add(shortcuts);
-        Grid.SetColumn(power, 2);
+
+        Grid.SetColumn(power, 3);
         row.Children.Add(power);
+
+        Grid.SetRow(summary, 1);
+        Grid.SetColumn(summary, 1);
+        Grid.SetColumnSpan(summary, 3);
+        row.Children.Add(summary);
+
         return row;
     }
 
