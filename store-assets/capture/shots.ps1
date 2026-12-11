@@ -7,8 +7,8 @@ the default, Debian stopped). Run in the guest's desktop session with the window
 helpers, after screenshot-desktop.ps1 -Mode Prepare, with Windows already in the locale's display
 language. app_test_ui passes no arguments, so run it through app_test_run, which does:
 app_test_run '& C:\apptest\shots.ps1 -Locale de-DE' (store-assets/README.md, "Localized captures", has
-every step). One run captures one locale, because a Windows display language change needs a sign-in,
-which the host does with a cold VM cycle between locales. Saves to
+every step). One run captures one locale; capture-locale.sh runs it once per language, after the
+host has switched Windows' display language and restarted the guest. Saves to
 C:\apptest\out\<Locale>\, named as in store-assets/manifest.json; the kit's renderer crops the captures
 using their .json sidecars.
 
@@ -130,8 +130,14 @@ function Park-Pointer {
 
 <# Open the tray flyout by clicking the tray icon; returns the flyout window. #>
 function Open-Flyout {
-    # The tooltip starts with the app's name, which is not translated.
-    $icon = Find-TrayIcon 'Tray Control for WSL'
+    # The tooltip starts with the app's name, which is not translated. A first launch right after the
+    # install can register its icon later than the fixed wait below allows (seen once on the WSL 2
+    # guest), so look again for up to 30 s before giving up.
+    $icon = $null
+    for ($i = 0; $i -lt 10 -and -not $icon; $i++) {
+        if ($i -gt 0) { Start-Sleep -Seconds 3 }
+        $icon = Find-TrayIcon 'Tray Control for WSL'
+    }
     if (-not $icon) { throw 'no Tray Control for WSL tray icon' }
     Invoke-Click $icon
     $f = $null
@@ -166,7 +172,11 @@ Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' | ForEach-Object {
 Start-Sleep -Seconds 3
 
 # A launch from Start opens the details window; close it, so the tray captures show the app as it
-# usually runs, with no taskbar button.
+# usually runs, with no taskbar button. On a slow guest (the WSL 2 VM) the window can appear after the
+# waits above, so wait up to 20 s for it to appear before closing it.
+for ($i = 0; $i -lt 20 -and -not (Get-DetailsWindow); $i++) {
+    Start-Sleep -Seconds 1
+}
 for ($i = 0; $i -lt 5 -and ($open = Get-DetailsWindow); $i++) {
     $open.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
     Start-Sleep -Seconds 2

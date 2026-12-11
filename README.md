@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="store-assets/microsoft/screenshots/en-US/00-hero-dark.png" alt="Tray Control for WSL's name and the headline &quot;Start and stop WSL distros from the tray.&quot; on a green panel, beside the app's real tray popup, enlarged: Debian stopped with a Start button, Ubuntu running with a Stop button, and 1 of 2 running." width="760">
+  <img src="store-assets/microsoft/screenshots/en-US/00-hero-dark.png" alt="Tray Control for WSL's name and the headline &quot;Start and stop WSL distros from the tray.&quot; on a green panel, beside the app's real tray popup, enlarged: cards for the WSL virtual machine's CPU and memory, Debian stopped with a Start button, Ubuntu running with a Stop button, and 1 of 2 running." width="760">
 </p>
 
 <p align="center">
